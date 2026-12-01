@@ -88,10 +88,26 @@
       <section class="panel">
         <h2>1. 상품 및 비용 입력</h2>
         <div class="presets" id="presets">
-          <button type="button" class="preset-btn active" data-fee="5.85" data-name="스마트스토어 (약 5.85%)">스마트스토어 (5.85%)</button>
-          <button type="button" class="preset-btn" data-fee="10.8" data-name="쿠팡 일반 (약 10.8%)">쿠팡 (10.8%)</button>
-          <button type="button" class="preset-btn" data-fee="13.0" data-name="오픈마켓 평균 (13%)">11번가/G마켓 (13%)</button>
-          <button type="button" class="preset-btn" data-fee="3.5" data-name="자사몰 PG (3.5%)">자사몰 (3.5%)</button>
+          <button type="button" class="preset-btn active" data-fee="5.85" data-name="스마트스토어 일반+연동">스마트스토어 (5.85%)</button>
+          <button type="button" class="preset-btn" data-fee="10.6" data-name="쿠팡 생활/식품">쿠팡 (10.6%)</button>
+          <button type="button" class="preset-btn" data-fee="13.0" data-name="오픈마켓 평균">11번가/G마켓 (13%)</button>
+          <button type="button" class="preset-btn" data-fee="3.5" data-name="자사몰 PG">자사몰 (3.5%)</button>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label for="feeDetail">세부 등급·카테고리별 참고 수수료 선택</label>
+          <select id="feeDetail">
+            <option value="5.85" selected>스마트스토어 일반 · 네이버쇼핑 연동 (약 5.85%)</option>
+            <option value="3.85">스마트스토어 일반 · 직접 유입 (약 3.85%)</option>
+            <option value="4.0">스마트스토어 영세 · 네이버쇼핑 연동 (약 4.0%)</option>
+            <option value="5.0">스마트스토어 중소 · 네이버쇼핑 연동 (약 5.0%)</option>
+            <option value="10.5">쿠팡 · 패션의류/잡화 (약 10.5%)</option>
+            <option value="10.6">쿠팡 · 식품/생활용품 (약 10.6%)</option>
+            <option value="9.6">쿠팡 · 뷰티/화장품 (약 9.6%)</option>
+            <option value="7.8">쿠팡 · 가전/디지털 (약 7.8%)</option>
+            <option value="13.0">11번가 / G마켓 / 옥션 (약 13.0%)</option>
+            <option value="3.5">자사몰 PG (약 3.5%)</option>
+          </select>
         </div>
 
         <div class="row">
@@ -176,7 +192,10 @@
     <section class="panel" style="margin-top:20px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <h2 style="border:none; margin:0; padding:0;">3. 상품별 마진 비교표</h2>
-        <button type="button" class="btn btn-secondary" id="exportCsvBtn">CSV 다운로드</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-secondary" id="clearRowsBtn">비우기</button>
+          <button type="button" class="btn btn-secondary" id="exportCsvBtn">CSV 다운로드</button>
+        </div>
       </div>
       <div class="table-wrap">
         <table>
@@ -222,7 +241,28 @@
   <script>
     const el = (id) => document.getElementById(id);
     const fmt = (n) => Math.round(n).toLocaleString('ko-KR') + '원';
-    const savedRows = [];
+    const STORAGE_KEY = 'seller_margin_rows_v1';
+    let savedRows = [];
+    try { savedRows = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { savedRows = []; }
+
+    function renderRows() {
+      if (!savedRows.length) {
+        el('compareBody').innerHTML = '<tr><td colspan="8" style="text-align:center; color:#64748b;">"비교표에 추가" 버튼을 누르면 여러 상품의 마진을 한눈에 비교할 수 있습니다. (브라우저에 자동 저장됨)</td></tr>';
+        return;
+      }
+      el('compareBody').innerHTML = savedRows.map((x) => `
+        <tr>
+          <td>${x.name.replace(/</g, '&lt;')}</td>
+          <td>${fmt(x.salePrice)}</td>
+          <td>${fmt(x.costPrice)}</td>
+          <td>${x.feeRate}%</td>
+          <td>${fmt(x.vat)}</td>
+          <td style="font-weight:700; color:${x.netProfit >= 0 ? '#059669' : '#dc2626'}">${fmt(x.netProfit)}</td>
+          <td>${x.marginRate.toFixed(1)}%</td>
+          <td>${x.breakEvenRoas > 0 ? Math.round(x.breakEvenRoas) + '%' : '-'}</td>
+        </tr>
+      `).join('');
+    }
 
     function calculate() {
       const salePrice = Number(el('salePrice').value) || 0;
@@ -237,18 +277,21 @@
       const platformFee = grossRevenue * (feeRate / 100);
 
       let vat = 0;
+      let vatNoAd = 0;
       if (taxType === 'general') {
         const salesVat = grossRevenue / 11;
-        const purchaseVat = (costPrice + platformFee + shipCost + adCost) / 11;
-        vat = Math.max(0, salesVat - purchaseVat);
+        vatNoAd = Math.max(0, salesVat - (costPrice + platformFee + shipCost) / 11);
+        vat = Math.max(0, salesVat - (costPrice + platformFee + shipCost + adCost) / 11);
       } else if (taxType === 'simple') {
         vat = grossRevenue * 0.015;
+        vatNoAd = vat;
       }
 
-      const profitBeforeAd = grossRevenue - costPrice - platformFee - shipCost - vat;
-      const netProfit = profitBeforeAd - adCost;
+      const profitBeforeAdNoAd = grossRevenue - costPrice - platformFee - shipCost - vatNoAd;
+      const maxBreakEvenAd = taxType === 'general' && vatNoAd > 0 ? profitBeforeAdNoAd * (11 / 10) : profitBeforeAdNoAd;
+      const netProfit = grossRevenue - costPrice - platformFee - shipCost - vat - adCost;
       const marginRate = grossRevenue > 0 ? (netProfit / grossRevenue) * 100 : 0;
-      const breakEvenRoas = profitBeforeAd > 0 && grossRevenue > 0 ? (grossRevenue / profitBeforeAd) * 100 : 0;
+      const breakEvenRoas = maxBreakEvenAd > 0 && grossRevenue > 0 ? (grossRevenue / maxBreakEvenAd) * 100 : 0;
 
       el('netProfit').textContent = fmt(netProfit);
       el('netProfit').className = 'k-val ' + (netProfit >= 0 ? 'pos' : 'neg');
@@ -278,8 +321,16 @@
         document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         el('feeRate').value = btn.dataset.fee;
-        calculate();
+        el('feeDetail').value = btn.dataset.fee;
+        renderRows();
+    calculate();
       });
+    });
+
+    el('feeDetail').addEventListener('change', () => {
+      el('feeRate').value = el('feeDetail').value;
+      renderRows();
+    calculate();
     });
 
     ['itemName', 'taxType', 'salePrice', 'costPrice', 'feeRate', 'adCost', 'shipCharge', 'shipCost'].forEach((id) => {
@@ -290,18 +341,14 @@
     el('addRowBtn').addEventListener('click', () => {
       const r = calculate();
       savedRows.push(r);
-      el('compareBody').innerHTML = savedRows.map((x) => `
-        <tr>
-          <td>${x.name.replace(/</g, '&lt;')}</td>
-          <td>${fmt(x.salePrice)}</td>
-          <td>${fmt(x.costPrice)}</td>
-          <td>${x.feeRate}%</td>
-          <td>${fmt(x.vat)}</td>
-          <td style="font-weight:700; color:${x.netProfit >= 0 ? '#059669' : '#dc2626'}">${fmt(x.netProfit)}</td>
-          <td>${x.marginRate.toFixed(1)}%</td>
-          <td>${x.breakEvenRoas > 0 ? Math.round(x.breakEvenRoas) + '%' : '-'}</td>
-        </tr>
-      `).join('');
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedRows)); } catch (e) {}
+      renderRows();
+    });
+
+    el('clearRowsBtn').addEventListener('click', () => {
+      savedRows = [];
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      renderRows();
     });
 
     el('resetBtn').addEventListener('click', () => {
@@ -312,7 +359,8 @@
       el('adCost').value = 2000;
       el('shipCharge').value = 3000;
       el('shipCost').value = 3300;
-      calculate();
+      renderRows();
+    calculate();
     });
 
     el('exportCsvBtn').addEventListener('click', () => {
@@ -333,6 +381,7 @@
       alert('계산 결과가 복사되었습니다.');
     });
 
+    renderRows();
     calculate();
   </script>
 </body>
