@@ -4,27 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>스마트스토어 상품명·검색태그 글자수 &amp; 중복 키워드 제거기</title>
-  <meta name="description" content="네이버 스마트스토어·쿠팡 상품명 50자/100자 제한 체크, 중복 단어 자동 제거, 쉼표 구분 검색태그 10개 정리 툴.">
+  <meta name="description" content="네이버 스마트스토어·쿠팡 상품명 50자/100자 제한 체크, 중복 단어 자동 제거, 검색태그 최적화 가이드.">
+  <link rel="canonical" href="https://genuine-blini-251275.netlify.app/keyword-counter.html">
+  <meta name="google-adsense-account" content="ca-pub-3355554470673276">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3355554470673276" crossorigin="anonymous"></script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"스마트스토어 상품명 중복 키워드 제거기","url":"https://genuine-blini-251275.netlify.app/keyword-counter.html","applicationCategory":"BusinessApplication","operatingSystem":"All"}
+  </script>
   <style>
     :root { --bg: #f8fafc; --card: #ffffff; --fg: #0f172a; --muted: #64748b; --accent: #2563eb; --border: #e2e8f0; }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif; background: var(--bg); color: var(--fg); line-height: 1.6; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif; background: var(--bg); color: var(--fg); line-height: 1.65; }
     .nav { background: #fff; border-bottom: 1px solid var(--border); }
     .nav-inner { max-width: 960px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px; }
     .nav a { font-size: 0.88rem; font-weight: 700; color: #334155; text-decoration: none; padding: 6px 10px; border-radius: 8px; }
     .nav a.active, .nav a:hover { background: #eff6ff; color: var(--accent); }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 60px; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 40px; }
     h1 { font-size: 1.55rem; margin: 0 0 6px; }
     .subtitle { color: var(--muted); font-size: 0.94rem; margin: 0 0 20px; }
     .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 18px; }
+    .panel h2 { font-size: 1.05rem; margin: 0 0 12px; }
     textarea { width: 100%; min-height: 110px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.96rem; font-family: inherit; }
     .stats { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0; font-size: 0.9rem; font-weight: 700; }
     .btn { padding: 9px 14px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; background: var(--accent); color: #fff; margin-right: 8px; }
     .btn-sec { background: #e2e8f0; color: #0f172a; }
     .ad-slot { margin: 20px 0; padding: 14px; border: 1px dashed #cbd5e1; border-radius: 10px; text-align: center; font-size: 0.8rem; color: var(--muted); background: #fff; }
+    footer { max-width: 960px; margin: 20px auto 0; padding: 20px 16px 40px; border-top: 1px solid var(--border); font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    footer a { color: var(--muted); text-decoration: none; margin-right: 12px; }
   </style>
-  <meta name="google-adsense-account" content="ca-pub-3355554470673276">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3355554470673276" crossorigin="anonymous"></script>
 </head>
 <body>
   <nav class="nav">
@@ -33,11 +40,13 @@
       <a href="/rocket-growth.html">로켓그로스 계산기</a>
       <a href="/import-cost.html">중국사입·구매대행 원가</a>
       <a href="/keyword-counter.html" class="active">상품명·태그 최적화</a>
+      <a href="/smartstore-vs-coupang-fee.html">수수료 비교표</a>
+      <a href="/vat-simple-vs-general.html">부가세 계산법</a>
     </div>
   </nav>
   <div class="wrap">
     <h1>스마트스토어 상품명·검색태그 중복 제거 &amp; 글자수 체크</h1>
-    <p class="subtitle">상품명 키워드 조합 시 중복 단어를 자동 제거하고, 스마트스토어 권장 50자 이내 여부를 바로 확인합니다.</p>
+    <p class="subtitle">상품명 키워드 조합 시 중복 단어를 자동 제거하고, 네이버 쇼핑 권장 50자 이내 여부를 바로 확인합니다.</p>
     <div class="ad-slot">광고 영역 (Google AdSense 상단 슬롯)</div>
     <section class="panel">
       <textarea id="kwInput" placeholder="예: 휴대용 미니 선풍기 무소음 탁상용 미니 선풍기 캠핑용 휴대용"></textarea>
@@ -50,7 +59,23 @@
       <button type="button" class="btn" id="dedupeBtn">중복 단어 자동 제거</button>
       <button type="button" class="btn btn-sec" id="copyBtn">정리된 문구 복사</button>
     </section>
+    <section class="panel">
+      <h2>네이버 스마트스토어·쿠팡 상품명 최적화 원칙</h2>
+      <ul>
+        <li><strong>동일 키워드 반복 금지:</strong> "휴대용 미니 선풍기 캠핑용 휴대용"처럼 같은 단어를 중복하면 검색 품질 점수에서 불이익(어뷰징)을 받을 수 있습니다.</li>
+        <li><strong>권장 글자수 50자 이내:</strong> 네이버 쇼핑은 최대 100자까지 입력 가능하지만, 모바일 화면 가독성과 핵심 키워드 집중도를 위해 35~50자 이내가 권장됩니다.</li>
+        <li><strong>검색 태그는 상품명에 못 넣은 유의어 중심:</strong> 상품명에 이미 들어간 단어 대신 동의어·용도 키워드를 10개 이내로 채우는 것이 유리합니다.</li>
+      </ul>
+    </section>
   </div>
+  <footer>
+    <span>&copy; 2026 셀러 마진·정산 유틸리티</span>
+    <div>
+      <a href="/about.html">사이트 소개</a>
+      <a href="/privacy.html">개인정보처리방침</a>
+      <a href="/sitemap.xml">사이트맵</a>
+    </div>
+  </footer>
   <script>
     const k = (id) => document.getElementById(id);
     function updateStats() {

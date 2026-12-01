@@ -4,21 +4,27 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>쿠팡 로켓그로스 마진·입출고비·수수료 계산기</title>
-  <meta name="description" content="쿠팡 로켓그로스 판매자를 위한 판매수수료, 물류 입출고비·배송비, 부가세, 순이익 자동 계산기.">
+  <meta name="description" content="쿠팡 로켓그로스 판매자를 위한 판매수수료, 크기 구간별 입출고비·배송비, 부가세, 순이익 자동 계산기 및 물류비 기준 가이드.">
+  <link rel="canonical" href="https://genuine-blini-251275.netlify.app/rocket-growth.html">
+  <meta name="google-adsense-account" content="ca-pub-3355554470673276">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3355554470673276" crossorigin="anonymous"></script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"쿠팡 로켓그로스 마진·물류비 계산기","url":"https://genuine-blini-251275.netlify.app/rocket-growth.html","applicationCategory":"BusinessApplication","operatingSystem":"All"}
+  </script>
   <style>
     :root { --bg: #f8fafc; --card: #ffffff; --fg: #0f172a; --muted: #64748b; --accent: #2563eb; --green: #059669; --red: #dc2626; --border: #e2e8f0; }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif; background: var(--bg); color: var(--fg); line-height: 1.6; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif; background: var(--bg); color: var(--fg); line-height: 1.65; }
     .nav { background: #fff; border-bottom: 1px solid var(--border); }
     .nav-inner { max-width: 960px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .nav a { font-size: 0.88rem; font-weight: 700; color: #334155; text-decoration: none; padding: 6px 10px; border-radius: 8px; }
     .nav a.active, .nav a:hover { background: #eff6ff; color: var(--accent); }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 60px; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 40px; }
     h1 { font-size: 1.55rem; margin: 0 0 6px; }
     .subtitle { color: var(--muted); font-size: 0.94rem; margin: 0 0 20px; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 18px; }
     .panel h2 { font-size: 1.05rem; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .field { margin-bottom: 12px; }
     label { display: block; font-size: 0.83rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
@@ -32,10 +38,14 @@
     .breakdown { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
     .breakdown li { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--border); }
     .breakdown li:last-child { border-bottom: none; font-weight: 700; }
+    .btn { margin-top: 14px; padding: 9px 14px; border-radius: 8px; border: none; font-weight: 700; font-size: 0.88rem; cursor: pointer; background: var(--accent); color: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f1f5f9; }
     .ad-slot { margin: 20px 0; padding: 14px; border: 1px dashed #cbd5e1; border-radius: 10px; text-align: center; font-size: 0.8rem; color: var(--muted); background: #fff; }
+    footer { max-width: 960px; margin: 20px auto 0; padding: 20px 16px 40px; border-top: 1px solid var(--border); font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    footer a { color: var(--muted); text-decoration: none; margin-right: 12px; }
   </style>
-  <meta name="google-adsense-account" content="ca-pub-3355554470673276">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3355554470673276" crossorigin="anonymous"></script>
 </head>
 <body>
   <nav class="nav">
@@ -44,15 +54,17 @@
       <a href="/rocket-growth.html" class="active">로켓그로스 계산기</a>
       <a href="/import-cost.html">중국사입·구매대행 원가</a>
       <a href="/keyword-counter.html">상품명·태그 최적화</a>
+      <a href="/smartstore-vs-coupang-fee.html">수수료 비교표</a>
+      <a href="/vat-simple-vs-general.html">부가세 계산법</a>
     </div>
   </nav>
   <div class="wrap">
     <h1>쿠팡 로켓그로스 마진·물류비 계산기</h1>
-    <p class="subtitle">로켓그로스 입출고비·배송비·카테고리 수수료·반품 충당금까지 반영한 실제 정산 마진을 계산합니다.</p>
+    <p class="subtitle">로켓그로스 입출고비·배송비·카테고리 수수료·센터 입고 택배비까지 반영한 실제 정산 마진을 계산합니다.</p>
     <div class="ad-slot">광고 영역 (Google AdSense 상단 슬롯)</div>
     <div class="grid">
       <section class="panel">
-        <h2>상품 및 물류 비용 입력</h2>
+        <h2>1. 상품 및 물류 비용 입력</h2>
         <div class="field"><label for="rgPrice">판매가 (원)</label><input id="rgPrice" type="number" value="24900" min="0"></div>
         <div class="field"><label for="rgCost">상품 원가 (VAT 포함, 원)</label><input id="rgCost" type="number" value="8500" min="0"></div>
         <div class="field"><label for="rgCatFee">카테고리 판매 수수료 (%)</label><input id="rgCatFee" type="number" value="10.8" step="0.1" min="0"></div>
@@ -68,7 +80,7 @@
         <div class="field"><label for="rgAd">개당 광고비 (원)</label><input id="rgAd" type="number" value="1500" min="0"></div>
       </section>
       <section class="panel">
-        <h2>예상 정산 결과</h2>
+        <h2>2. 예상 정산 결과</h2>
         <div class="kpi-grid">
           <div class="kpi"><div class="k-label">개당 최종 순이익</div><div class="k-val pos" id="rgNet">0원</div></div>
           <div class="kpi"><div class="k-label">실제 마진율</div><div class="k-val pos" id="rgMargin">0%</div></div>
@@ -76,12 +88,38 @@
           <div class="kpi"><div class="k-label">예상 부가세</div><div class="k-val" id="rgVat">0원</div></div>
         </div>
         <ul class="breakdown" id="rgList"></ul>
+        <button type="button" class="btn" id="rgCopyBtn">정산 요약 복사하기</button>
       </section>
     </div>
+
+    <section class="panel">
+      <h2>쿠팡 로켓그로스 비용 구조 핵심 정리</h2>
+      <p>로켓그로스(Rocket Growth)는 판매자가 쿠팡 물류센터에 상품을 입고하면 보관·포장·로켓배송·CS를 쿠팡이 대행하는 구조입니다. 일반 마켓플레이스(윙) 판매와 달리 <strong>입출고 및 배송비</strong>가 크기 구간별로 별도 부과되므로, 소싱 단계에서 부피·무게 구간을 반드시 확인해야 역마진을 피할 수 있습니다.</p>
+      <table>
+        <thead><tr><th>비용 항목</th><th>특징</th><th>주의할 점</th></tr></thead>
+        <tbody>
+          <tr><td>카테고리 판매 수수료</td><td>일반 판매와 동일하게 카테고리별 약 4~10.8% 수준 적용</td><td>VAT 별도/포함 기준을 정산서에서 확인</td></tr>
+          <tr><td>입출고·배송 요금</td><td>극소형·소형·중형·대형 크기와 판매가 구간에 따라 차등</td><td>가로+세로+높이 합 및 실중량 중 큰 기준 적용</td></tr>
+          <tr><td>물류센터 입고비</td><td>판매자가 쿠팡 센터로 보내는 택배·파레트 운임</td><td>소량 다빈도 입고 시 개당 원가가 상승함</td></tr>
+          <tr><td>장기 보관료 &amp; 반품비</td><td>일정 기간(예: 60일+) 초과 재고 및 고객 변심 반품 비용</td><td>회전율이 낮은 상품은 보관료로 마진이 잠식될 수 있음</td></tr>
+        </tbody>
+      </table>
+      <h3>자주 묻는 질문</h3>
+      <p><strong>Q. 로켓그로스 최저 판매가는 얼마로 잡는 게 좋나요?</strong><br>보통 소형 기준 물류비(약 3,000~3,500원대) + 수수료(약 10.8%) + 부가세를 합산하면 1만 원 미만 초저가 상품은 단품 마진이 거의 남지 않습니다. 묶음 상품(2~3개입 세트)으로 객단가를 높이는 전략이 유리합니다.</p>
+    </section>
   </div>
+  <footer>
+    <span>&copy; 2026 셀러 마진·정산 유틸리티</span>
+    <div>
+      <a href="/about.html">사이트 소개</a>
+      <a href="/privacy.html">개인정보처리방침</a>
+      <a href="/sitemap.xml">사이트맵</a>
+    </div>
+  </footer>
   <script>
     const q = (id) => document.getElementById(id);
     const fmt = (n) => Math.round(n).toLocaleString('ko-KR') + '원';
+    let lastRgSummary = '';
     function calcRg() {
       const price = Number(q('rgPrice').value) || 0;
       const cost = Number(q('rgCost').value) || 0;
@@ -108,10 +146,15 @@
         ['(-) 예상 부가세', fmt(vat)],
         ['(=) 최종 순이익', fmt(net)],
       ].map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`).join('');
+      lastRgSummary = `[로켓그로스 정산] 판매가 ${fmt(price)} / 원가 ${fmt(cost)} / 수수료+물류 ${fmt(catFee + fulf)} / 순이익 ${fmt(net)} (${margin.toFixed(1)}%)`;
     }
     ['rgPrice', 'rgCost', 'rgCatFee', 'rgSize', 'rgInbound', 'rgAd'].forEach((id) => {
       q(id).addEventListener('input', calcRg);
       q(id).addEventListener('change', calcRg);
+    });
+    q('rgCopyBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText(lastRgSummary);
+      alert('정산 요약이 복사되었습니다.');
     });
     calcRg();
   </script>
