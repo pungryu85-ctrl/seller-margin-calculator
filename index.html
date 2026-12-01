@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-site-verification" content="jSgqs8En3Vp8f5cGzdPy7JCKriWbxfpKYIITKOEivUo" />
+  <meta name="naver-site-verification" content="2b97cbfbc4d5ca37c7c12015c138dc5303d85ea3" />
+  <title>스마트스토어·쿠팡 마진율 &amp; 수수료 계산기 (부가세·ROAS 자동 계산)</title>
+  <meta name="description" content="네이버 스마트스토어, 쿠팡, 오픈마켓 판매자를 위한 무료 마진율·순이익·부가세·손익분기 ROAS 실시간 계산기. CSV 저장 및 상품별 비교 지원.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="스마트스토어·쿠팡 마진율 &amp; 수수료 계산기">
+  <meta property="og:description" content="판매가, 원가, 플랫폼 수수료, 부가세, 광고비까지 한 번에 계산하는 셀러 전용 무료 웹 툴.">
+  <style>
+    :root { --bg: #f8fafc; --card: #ffffff; --fg: #0f172a; --muted: #64748b; --accent: #2563eb; --accent-soft: #eff6ff; --green: #059669; --red: #dc2626; --border: #e2e8f0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif; background: var(--bg); color: var(--fg); line-height: 1.6; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 60px; }
+    header { margin-bottom: 24px; }
+    h1 { font-size: 1.6rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin: 0; }
+    .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; align-items: start; }
+    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: 0 1px 3px rgba(15,23,42,0.04); }
+    .panel h2 { font-size: 1.05rem; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .preset-btn { border: 1px solid var(--border); background: #fff; padding: 6px 11px; border-radius: 999px; font-size: 0.82rem; cursor: pointer; font-weight: 600; color: #334155; }
+    .preset-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.83rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; background: #fff; }
+    input:focus, select:focus { outline: 2px solid #93c5fd; border-color: var(--accent); }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .kpi .k-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .kpi .k-val { font-size: 1.35rem; font-weight: 800; margin-top: 2px; }
+    .k-val.pos { color: var(--green); }
+    .k-val.neg { color: var(--red); }
+    .breakdown { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+    .breakdown li { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--border); }
+    .breakdown li:last-child { border-bottom: none; font-weight: 700; }
+    .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+    .btn { padding: 10px 14px; border-radius: 8px; border: none; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    .table-wrap { overflow-x: auto; margin-top: 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; background: #fff; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    th { background: #f1f5f9; font-weight: 700; }
+    .ad-slot { margin: 20px 0; padding: 14px; border: 1px dashed #cbd5e1; border-radius: 10px; text-align: center; font-size: 0.8rem; color: var(--muted); background: #fff; }
+    .faq { margin-top: 28px; }
+    .faq h3 { font-size: 1rem; margin: 16px 0 4px; }
+    .faq p { margin: 0; font-size: 0.9rem; color: #475569; }
+    .nav { background: #fff; border-bottom: 1px solid var(--border); }
+    .nav-inner { max-width: 960px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .nav a { font-size: 0.88rem; font-weight: 700; color: #334155; text-decoration: none; padding: 6px 10px; border-radius: 8px; }
+    .nav a.active, .nav a:hover { background: #eff6ff; color: var(--accent); }
+  </style>
+  <meta name="google-adsense-account" content="ca-pub-3355554470673276">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3355554470673276" crossorigin="anonymous"></script>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="/" class="active">마진율 계산기</a>
+      <a href="/rocket-growth.html">로켓그로스 계산기</a>
+      <a href="/import-cost.html">중국사입·구매대행 원가</a>
+      <a href="/keyword-counter.html">상품명·태그 최적화</a>
+    </div>
+  </nav>
+  <div class="wrap">
+    <header>
+      <h1>스마트스토어·쿠팡 마진율 &amp; 수수료 계산기</h1>
+      <p class="subtitle">판매가, 원가, 플랫폼 수수료, 배송비, 부가세, 광고비까지 반영해 실제 순이익과 손익분기 ROAS를 즉시 계산합니다.</p>
+    </header>
+
+    <!-- AdSense Top Slot (배포 시 실제 AdSense 코드로 교체) -->
+    <div class="ad-slot">광고 영역 (Google AdSense 상단 슬롯)</div>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>1. 상품 및 비용 입력</h2>
+        <div class="presets" id="presets">
+          <button type="button" class="preset-btn active" data-fee="5.85" data-name="스마트스토어 (약 5.85%)">스마트스토어 (5.85%)</button>
+          <button type="button" class="preset-btn" data-fee="10.8" data-name="쿠팡 일반 (약 10.8%)">쿠팡 (10.8%)</button>
+          <button type="button" class="preset-btn" data-fee="13.0" data-name="오픈마켓 평균 (13%)">11번가/G마켓 (13%)</button>
+          <button type="button" class="preset-btn" data-fee="3.5" data-name="자사몰 PG (3.5%)">자사몰 (3.5%)</button>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="itemName">상품명 (비교표 저장용)</label>
+            <input id="itemName" type="text" value="샘플 상품 A">
+          </div>
+          <div>
+            <label for="taxType">과세 유형</label>
+            <select id="taxType">
+              <option value="general" selected>일반과세자 (부가세 10% 정산)</option>
+              <option value="simple">간이과세자 (부가세 약 1.5% 기준)</option>
+              <option value="exempt">면세/비과세</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="salePrice">판매가 (원)</label>
+            <input id="salePrice" type="number" value="29900" min="0">
+          </div>
+          <div>
+            <label for="costPrice">상품 매입원가 (VAT 포함, 원)</label>
+            <input id="costPrice" type="number" value="12000" min="0">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="feeRate">플랫폼 수수료율 (%)</label>
+            <input id="feeRate" type="number" value="5.85" step="0.05" min="0">
+          </div>
+          <div>
+            <label for="adCost">개당 광고비 (원)</label>
+            <input id="adCost" type="number" value="2000" min="0">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="shipCharge">고객 부담 배송비 (원)</label>
+            <input id="shipCharge" type="number" value="3000" min="0">
+          </div>
+          <div>
+            <label for="shipCost">실제 택배비 + 포장비 (원)</label>
+            <input id="shipCost" type="number" value="3300" min="0">
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="addRowBtn">비교표에 추가</button>
+          <button type="button" class="btn btn-secondary" id="resetBtn">초기화</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>2. 실시간 정산 &amp; 마진 결과</h2>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="k-label">개당 최종 순이익</div>
+            <div class="k-val pos" id="netProfit">0원</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">실제 마진율 (매출 대비)</div>
+            <div class="k-val pos" id="marginRate">0%</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">손익분기 ROAS</div>
+            <div class="k-val" id="breakEvenRoas">0%</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">예상 부가세 (VAT)</div>
+            <div class="k-val" id="vatAmount">0원</div>
+          </div>
+        </div>
+
+        <ul class="breakdown" id="breakdownList"></ul>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="border:none; margin:0; padding:0;">3. 상품별 마진 비교표</h2>
+        <button type="button" class="btn btn-secondary" id="exportCsvBtn">CSV 다운로드</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>상품명</th>
+              <th>판매가</th>
+              <th>매입원가</th>
+              <th>수수료(%)</th>
+              <th>예상 부가세</th>
+              <th>최종 순이익</th>
+              <th>마진율</th>
+              <th>손익분기 ROAS</th>
+            </tr>
+          </thead>
+          <tbody id="compareBody">
+            <tr><td colspan="8" style="text-align:center; color:#64748b;">"비교표에 추가" 버튼을 누르면 여러 상품의 마진을 한눈에 비교할 수 있습니다.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="ad-slot">광고 / 셀러 추천 제휴 영역 (택배 계약 · 포장 부자재 · 사업자 카드 제휴)</div>
+
+    <section class="panel faq">
+      <h2>자주 묻는 계산 기준 안내</h2>
+      <h3>Q. 일반과세자 부가세(VAT)는 어떻게 계산되나요?</h3>
+      <p>매출 부가세(총 결제금액의 1/11)에서 매입세액 공제분(매입원가·수수료·택배비 부가세 합계)을 뺀 납부 예상액을 자동 산출합니다.</p>
+      <h3>Q. 손익분기 ROAS란 무엇인가요?</h3>
+      <p>광고비 투입 시 적자가 나지 않기 위해 최소한 달성해야 하는 광고수익률(매출 &divide; 광고비 &times; 100)입니다. 광고비 제외 순이익률의 역수로 계산됩니다.</p>
+    </section>
+  </div>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+    const fmt = (n) => Math.round(n).toLocaleString('ko-KR') + '원';
+    const savedRows = [];
+
+    function calculate() {
+      const salePrice = Number(el('salePrice').value) || 0;
+      const costPrice = Number(el('costPrice').value) || 0;
+      const feeRate = Number(el('feeRate').value) || 0;
+      const adCost = Number(el('adCost').value) || 0;
+      const shipCharge = Number(el('shipCharge').value) || 0;
+      const shipCost = Number(el('shipCost').value) || 0;
+      const taxType = el('taxType').value;
+
+      const grossRevenue = salePrice + shipCharge;
+      const platformFee = grossRevenue * (feeRate / 100);
+
+      let vat = 0;
+      if (taxType === 'general') {
+        const salesVat = grossRevenue / 11;
+        const purchaseVat = (costPrice + platformFee + shipCost + adCost) / 11;
+        vat = Math.max(0, salesVat - purchaseVat);
+      } else if (taxType === 'simple') {
+        vat = grossRevenue * 0.015;
+      }
+
+      const profitBeforeAd = grossRevenue - costPrice - platformFee - shipCost - vat;
+      const netProfit = profitBeforeAd - adCost;
+      const marginRate = grossRevenue > 0 ? (netProfit / grossRevenue) * 100 : 0;
+      const breakEvenRoas = profitBeforeAd > 0 && grossRevenue > 0 ? (grossRevenue / profitBeforeAd) * 100 : 0;
+
+      el('netProfit').textContent = fmt(netProfit);
+      el('netProfit').className = 'k-val ' + (netProfit >= 0 ? 'pos' : 'neg');
+      el('marginRate').textContent = marginRate.toFixed(1) + '%';
+      el('marginRate').className = 'k-val ' + (marginRate >= 0 ? 'pos' : 'neg');
+      el('breakEvenRoas').textContent = breakEvenRoas > 0 ? Math.round(breakEvenRoas) + '%' : '산출 불가';
+      el('vatAmount').textContent = fmt(vat);
+
+      el('breakdownList').innerHTML = [
+        ['총 결제금액 (판매가+배송비)', fmt(grossRevenue)],
+        ['(-) 매입원가', fmt(costPrice)],
+        [`(-) 플랫폼 수수료 (${feeRate}%)`, fmt(platformFee)],
+        ['(-) 실제 택배·포장비', fmt(shipCost)],
+        ['(-) 예상 부가세', fmt(vat)],
+        ['(-) 개당 광고비', fmt(adCost)],
+        ['(=) 최종 순이익', fmt(netProfit)],
+      ].map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`).join('');
+
+      return {
+        name: el('itemName').value.trim() || '무제 상품',
+        salePrice, costPrice, feeRate, vat, netProfit, marginRate, breakEvenRoas
+      };
+    }
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        el('feeRate').value = btn.dataset.fee;
+        calculate();
+      });
+    });
+
+    ['itemName', 'taxType', 'salePrice', 'costPrice', 'feeRate', 'adCost', 'shipCharge', 'shipCost'].forEach((id) => {
+      el(id).addEventListener('input', calculate);
+      el(id).addEventListener('change', calculate);
+    });
+
+    el('addRowBtn').addEventListener('click', () => {
+      const r = calculate();
+      savedRows.push(r);
+      el('compareBody').innerHTML = savedRows.map((x) => `
+        <tr>
+          <td>${x.name.replace(/</g, '&lt;')}</td>
+          <td>${fmt(x.salePrice)}</td>
+          <td>${fmt(x.costPrice)}</td>
+          <td>${x.feeRate}%</td>
+          <td>${fmt(x.vat)}</td>
+          <td style="font-weight:700; color:${x.netProfit >= 0 ? '#059669' : '#dc2626'}">${fmt(x.netProfit)}</td>
+          <td>${x.marginRate.toFixed(1)}%</td>
+          <td>${x.breakEvenRoas > 0 ? Math.round(x.breakEvenRoas) + '%' : '-'}</td>
+        </tr>
+      `).join('');
+    });
+
+    el('resetBtn').addEventListener('click', () => {
+      el('itemName').value = '샘플 상품 A';
+      el('salePrice').value = 29900;
+      el('costPrice').value = 12000;
+      el('feeRate').value = 5.85;
+      el('adCost').value = 2000;
+      el('shipCharge').value = 3000;
+      el('shipCost').value = 3300;
+      calculate();
+    });
+
+    el('exportCsvBtn').addEventListener('click', () => {
+      if (!savedRows.length) return alert('비교표에 상품을 먼저 추가해 주세요.');
+      const header = ['상품명,판매가,매입원가,수수료율(%),예상부가세,최종순이익,마진율(%),손익분기ROAS(%)'];
+      const lines = savedRows.map((x) => [x.name, x.salePrice, x.costPrice, x.feeRate, Math.round(x.vat), Math.round(x.netProfit), x.marginRate.toFixed(1), Math.round(x.breakEvenRoas)].join(','));
+      const blob = new Blob(['\uFEFF' + header.concat(lines).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'seller-margin-compare.csv';
+      a.click();
+    });
+
+    calculate();
+  </script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>쿠팡 로켓그로스 마진·입출고비·수수료 계산기</title>
+  <meta name="description" content="쿠팡 로켓그로스 판매자를 위한 판매수수료, 물류 입출고비·배송비, 부가세, 순이익 자동 계산기.">
+  <style>
+    :root { --bg: #f8fafc; --card: #ffffff; --fg: #0f172a; --muted: #64748b; --accent: #2563eb; --green: #059669; --red: #dc2626; --border: #e2e8f0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif; background: var(--bg); color: var(--fg); line-height: 1.6; }
+    .nav { background: #fff; border-bottom: 1px solid var(--border); }
+    .nav-inner { max-width: 960px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .nav a { font-size: 0.88rem; font-weight: 700; color: #334155; text-decoration: none; padding: 6px 10px; border-radius: 8px; }
+    .nav a.active, .nav a:hover { background: #eff6ff; color: var(--accent); }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 60px; }
+    h1 { font-size: 1.55rem; margin: 0 0 6px; }
+    .subtitle { color: var(--muted); font-size: 0.94rem; margin: 0 0 20px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .panel h2 { font-size: 1.05rem; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.83rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .k-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .k-val { font-size: 1.3rem; font-weight: 800; margin-top: 2px; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .breakdown { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+    .breakdown li { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--border); }
+    .breakdown li:last-child { border-bottom: none; font-weight: 700; }
+    .ad-slot { margin: 20px 0; padding: 14px; border: 1px dashed #cbd5e1; border-radius: 10px; text-align: center; font-size: 0.8rem; color: var(--muted); background: #fff; }
+  </style>
+  <meta name="google-adsense-account" content="ca-pub-3355554470673276">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3355554470673276" crossorigin="anonymous"></script>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="/">마진율 계산기</a>
+      <a href="/rocket-growth.html" class="active">로켓그로스 계산기</a>
+      <a href="/import-cost.html">중국사입·구매대행 원가</a>
+      <a href="/keyword-counter.html">상품명·태그 최적화</a>
+    </div>
+  </nav>
+  <div class="wrap">
+    <h1>쿠팡 로켓그로스 마진·물류비 계산기</h1>
+    <p class="subtitle">로켓그로스 입출고비·배송비·카테고리 수수료·반품 충당금까지 반영한 실제 정산 마진을 계산합니다.</p>
+    <div class="ad-slot">광고 영역 (Google AdSense 상단 슬롯)</div>
+    <div class="grid">
+      <section class="panel">
+        <h2>상품 및 물류 비용 입력</h2>
+        <div class="field"><label for="rgPrice">판매가 (원)</label><input id="rgPrice" type="number" value="24900" min="0"></div>
+        <div class="field"><label for="rgCost">상품 원가 (VAT 포함, 원)</label><input id="rgCost" type="number" value="8500" min="0"></div>
+        <div class="field"><label for="rgCatFee">카테고리 판매 수수료 (%)</label><input id="rgCatFee" type="number" value="10.8" step="0.1" min="0"></div>
+        <div class="field"><label for="rgSize">상품 크기 구간 (입출고·배송비 합산 예시)</label>
+          <select id="rgSize">
+            <option value="2950">극소형 (약 2,950원)</option>
+            <option value="3450" selected>소형 (약 3,450원)</option>
+            <option value="4400">중형 (약 4,400원)</option>
+            <option value="6500">대형 (약 6,500원)</option>
+          </select>
+        </div>
+        <div class="field"><label for="rgInbound">센터 입고 택배비 (개당 환산, 원)</label><input id="rgInbound" type="number" value="300" min="0"></div>
+        <div class="field"><label for="rgAd">개당 광고비 (원)</label><input id="rgAd" type="number" value="1500" min="0"></div>
+      </section>
+      <section class="panel">
+        <h2>예상 정산 결과</h2>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k-label">개당 최종 순이익</div><div class="k-val pos" id="rgNet">0원</div></div>
+          <div class="kpi"><div class="k-label">실제 마진율</div><div class="k-val pos" id="rgMargin">0%</div></div>
+          <div class="kpi"><div class="k-label">로켓그로스 물류·수수료</div><div class="k-val" id="rgTotalFee">0원</div></div>
+          <div class="kpi"><div class="k-label">예상 부가세</div><div class="k-val" id="rgVat">0원</div></div>
+        </div>
+        <ul class="breakdown" id="rgList"></ul>
+      </section>
+    </div>
+  </div>
+  <script>
+    const q = (id) => document.getElementById(id);
+    const fmt = (n) => Math.round(n).toLocaleString('ko-KR') + '원';
+    function calcRg() {
+      const price = Number(q('rgPrice').value) || 0;
+      const cost = Number(q('rgCost').value) || 0;
+      const feeRate = Number(q('rgCatFee').value) || 0;
+      const fulf = Number(q('rgSize').value) || 0;
+      const inbound = Number(q('rgInbound').value) || 0;
+      const ad = Number(q('rgAd').value) || 0;
+      const catFee = price * (feeRate / 100);
+      const vat = Math.max(0, (price / 11) - ((cost + catFee + fulf + inbound + ad) / 11));
+      const net = price - cost - catFee - fulf - inbound - ad - vat;
+      const margin = price > 0 ? (net / price) * 100 : 0;
+      q('rgNet').textContent = fmt(net);
+      q('rgNet').className = 'k-val ' + (net >= 0 ? 'pos' : 'neg');
+      q('rgMargin').textContent = margin.toFixed(1) + '%';
+      q('rgMargin').className = 'k-val ' + (margin >= 0 ? 'pos' : 'neg');
+      q('rgTotalFee').textContent = fmt(catFee + fulf);
+      q('rgVat').textContent = fmt(vat);
+      q('rgList').innerHTML = [
+        ['판매가', fmt(price)],
+        ['(-) 상품 원가', fmt(cost)],
+        [`(-) 판매 수수료 (${feeRate}%)`, fmt(catFee)],
+        ['(-) 로켓그로스 입출고·배송비', fmt(fulf)],
+        ['(-) 입고 택배비 + 광고비', fmt(inbound + ad)],
+        ['(-) 예상 부가세', fmt(vat)],
+        ['(=) 최종 순이익', fmt(net)],
+      ].map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`).join('');
+    }
+    ['rgPrice', 'rgCost', 'rgCatFee', 'rgSize', 'rgInbound', 'rgAd'].forEach((id) => {
+      q(id).addEventListener('input', calcRg);
+      q(id).addEventListener('change', calcRg);
+    });
+    calcRg();
+  </script>
+</body>
+</html>
